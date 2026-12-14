@@ -24,7 +24,7 @@ import { EpicToaster } from './components/ui/sonner.tsx'
 import { UserDropdown } from './components/user-dropdown.tsx'
 import tailwindStyleSheetUrl from './styles/tailwind.css?url'
 import { getUserId, logout } from './utils/auth.server.ts'
-import { ClientHintCheck, getHints } from './utils/client-hints.tsx'
+import { getHints } from './utils/client-hints.tsx'
 import { prisma } from './utils/db.server.ts'
 import { getEnv } from './utils/env.server.ts'
 import { pipeHeaders } from './utils/headers.server.ts'
@@ -141,7 +141,15 @@ function Document({
 	return (
 		<html lang="en" className={`h-full`}>
 			<head>
-				<ClientHintCheck nonce={nonce} />
+				{/*
+					No <ClientHintCheck /> here: its inline script reloads the page on a
+					first visit (or after the OS color scheme changes) whenever the time
+					zone or color scheme differs from the server's fallback (UTC, light).
+					That reload starts before tailwind.css has loaded, and the browser can
+					paint the half-loaded page without styles. Nothing renders from the
+					hints today, so the reload buys nothing. Bring it back only once a
+					hint actually drives server-rendered output.
+				*/}
 				<Meta />
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width,initial-scale=1" />
